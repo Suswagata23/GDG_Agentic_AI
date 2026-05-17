@@ -7,7 +7,7 @@ import google.generativeai as genai
 
 # --- PAGE CONFIG ---
 st.set_page_config(
-    page_title="Multi-Agent IPL Match Strategist",
+    page_title="The Multi-Agent IPL Match Strategist",
     page_icon="🏏",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -89,7 +89,7 @@ with st.sidebar:
     st.markdown("This app uses Google Gemini to dynamically generate multi-agent tactical analysis based on match context.")
 
 # --- HEADER ---
-st.markdown('<div class="main-title">🏏 Multi-Agent IPL Match Strategist</div>', unsafe_allow_html=True)
+st.markdown('<div class="main-title">🏏The Multi-Agent IPL Match Strategist</div>', unsafe_allow_html=True)
 st.markdown('<div class="sub-title">"AI-powered IPL tactical captain using Google Gemini"</div>', unsafe_allow_html=True)
 st.divider()
 
@@ -100,11 +100,13 @@ with col_inputs:
     st.subheader("📊 Match Context")
     
     # Input rows
+    teams = ["CSK", "MI", "KKR", "PBKS", "SRH"]
     c1, c2 = st.columns(2)
     with c1:
-        batting_team = st.text_input("Batting Team", value="MI")
+        batting_team = st.selectbox("Batting Team", teams, index=1)
     with c2:
-        bowling_team = st.text_input("Bowling Team", value="CSK")
+        bowling_teams = [t for t in teams if t != batting_team]
+        bowling_team = st.selectbox("Bowling Team", bowling_teams, index=0)
         
     c3, c4 = st.columns(2)
     with c3:
@@ -151,14 +153,22 @@ with col_inputs:
         "LSG": ("KL Rahul", "Nicholas Pooran")
     }
     
-    default_strikers = team_players.get(batting_team.strip().upper(), ("Player 1", "Player 2"))
+    default_strikers = list(team_players.get(batting_team.strip().upper(), ("Player 1", "Player 2")))
 
     c8, c9 = st.columns(2)
     with c8:
-        striker = st.text_input("Striker", value=default_strikers[0])
+        striker = st.selectbox("Striker", default_strikers, index=0)
     with c9:
-        non_striker = st.text_input("Non-Striker", value=default_strikers[1])
+        non_striker_options = [p for p in default_strikers if p != striker]
+        non_striker = st.selectbox("Non-Striker", non_striker_options if non_striker_options else default_strikers, index=0)
         
+    try:
+        r_needed = int(runs_needed)
+        b_left = int(balls_left)
+        rrr = (r_needed / b_left) * 6 if b_left > 0 else 0
+        st.metric("Required Run Rate (RRR)", f"{rrr:.2f}")
+    except ValueError:
+        st.metric("Required Run Rate (RRR)", "N/A")
     st.markdown("---")
     
     # Dropdowns
